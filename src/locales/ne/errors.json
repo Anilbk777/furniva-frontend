@@ -94,5 +94,15 @@
   "orderSaveFailed": "अर्डर सेभ गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्",
   "orderPhotoLimit": "एउटा अर्डरमा बढीमा १० तस्बिर राख्न सकिन्छ",
   "orderPhotoDuplicate": "यो तस्बिर पहिले नै थपिएको छ",
-  "orderPhotoInvalid": "तस्बिर लिंक बढीमा ५०० अक्षरको हुनुपर्छ"
+  "orderPhotoInvalid": "तस्बिर लिंक बढीमा ५०० अक्षरको हुनुपर्छ",
+  "taskTitleLength": "शीर्षक १ देखि १५० अक्षरको हुनुपर्छ",
+  "taskDescriptionLength": "विवरण बढीमा १००० अक्षरको हुनुपर्छ",
+  "taskPriorityInvalid": "मान्य प्राथमिकता छान्नुहोस्",
+  "taskStatusInvalid": "मान्य स्थिति छान्नुहोस्",
+  "taskPaymentTypeInvalid": "मान्य भुक्तानी प्रकार छान्नुहोस्",
+  "taskAssigneesRequired": "कम्तीमा एक कारीगर तोक्नुहोस्",
+  "taskBsDateInvalid": "मान्य विक्रम सम्वत् मिति राख्नुहोस्",
+  "taskTimeInvalid": "०९:३० AM जस्तो मान्य समय राख्नुहोस्",
+  "taskWageAmountRequired": "ज्याला सम्झौताका लागि शून्यभन्दा बढी रकम चाहिन्छ",
+  "taskNotFound": "काम भेटिएन"
 }

@@ -13,6 +13,7 @@ import enOrders from 'src/locales/en/orders.json'
 import enOrganization from 'src/locales/en/organization.json'
 import enParties from 'src/locales/en/parties.json'
 import enPartyTransactions from 'src/locales/en/partyTransactions.json'
+import enTasks from 'src/locales/en/tasks.json'
 import enTransactions from 'src/locales/en/transactions.json'
 import neCommon from 'src/locales/ne/common.json'
 import neAuth from 'src/locales/ne/auth.json'
@@ -25,6 +26,7 @@ import neOrders from 'src/locales/ne/orders.json'
 import neOrganization from 'src/locales/ne/organization.json'
 import neParties from 'src/locales/ne/parties.json'
 import nePartyTransactions from 'src/locales/ne/partyTransactions.json'
+import neTasks from 'src/locales/ne/tasks.json'
 import neTransactions from 'src/locales/ne/transactions.json'
 
 export const resources = {
@@ -40,6 +42,7 @@ export const resources = {
     organization: enOrganization,
     parties: enParties,
     partyTransactions: enPartyTransactions,
+    tasks: enTasks,
     transactions: enTransactions,
   },
   ne: {
@@ -54,6 +57,7 @@ export const resources = {
     organization: neOrganization,
     parties: neParties,
     partyTransactions: nePartyTransactions,
+    tasks: neTasks,
     transactions: neTransactions,
   },
 } as const
@@ -94,6 +98,7 @@ void i18n.use(detector).use(initReactI18next).init({
     'organization',
     'parties',
     'partyTransactions',
+    'tasks',
     'transactions',
   ],
   defaultNS: 'common',

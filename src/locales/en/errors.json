@@ -94,5 +94,15 @@
   "orderSaveFailed": "The order could not be saved. Please try again",
   "orderPhotoLimit": "An order can have at most 10 photos",
   "orderPhotoDuplicate": "This photo is already added",
-  "orderPhotoInvalid": "Photo links must be at most 500 characters"
+  "orderPhotoInvalid": "Photo links must be at most 500 characters",
+  "taskTitleLength": "Title must be between 1 and 150 characters",
+  "taskDescriptionLength": "Description must be at most 1000 characters",
+  "taskPriorityInvalid": "Choose a valid priority",
+  "taskStatusInvalid": "Choose a valid status",
+  "taskPaymentTypeInvalid": "Choose a valid payment type",
+  "taskAssigneesRequired": "Assign at least one craftsman",
+  "taskBsDateInvalid": "Enter a valid Bikram Sambat date",
+  "taskTimeInvalid": "Enter a valid time like 09:30 AM",
+  "taskWageAmountRequired": "A wage agreement needs an amount above zero",
+  "taskNotFound": "Task not found"
 }

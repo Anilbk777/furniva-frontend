@@ -13,6 +13,7 @@ export const paths = {
   parties: '/parties',
   customers: '/customers',
   orders: '/orders',
+  tasks: '/tasks',
   organization: '/organization',
 } as const
 
@@ -38,6 +39,10 @@ export function customerDetail(id: string): string {
 
 export function orderDetail(id: string): string {
   return `${paths.orders}/${id}`
+}
+
+export function taskDetail(id: string): string {
+  return `${paths.tasks}/${id}`
 }
 
 export function safeNext(value: string | null | undefined): string | null {

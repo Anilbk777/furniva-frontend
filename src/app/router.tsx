@@ -21,6 +21,7 @@ import { DashboardPage } from 'src/features/dashboard'
 import { EmployeeDetailPage, EmployeesPage } from 'src/features/employees'
 import { OrderDetailPage, OrdersPage } from 'src/features/orders'
 import { PartiesPage, PartyDetailPage } from 'src/features/parties'
+import { TaskDetailPage, TasksPage } from 'src/features/tasks'
 import {
   OrganizationPage,
   OrganizationSetupPage,
@@ -86,6 +87,11 @@ export const router = createBrowserRouter([
                       {
                         path: `${paths.orders}/:orderId`,
                         element: <OrderDetailPage />,
+                      },
+                      { path: paths.tasks, element: <TasksPage /> },
+                      {
+                        path: `${paths.tasks}/:taskId`,
+                        element: <TaskDetailPage />,
                       },
                       { path: paths.organization, element: <OrganizationPage /> },
                     ],

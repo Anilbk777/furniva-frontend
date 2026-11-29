@@ -3,6 +3,7 @@ import {
   ClipboardList,
   ContactRound,
   LayoutDashboard,
+  ListChecks,
   Store,
   Users,
   UsersRound,
@@ -53,6 +54,12 @@ export const navItems: NavItem[] = [
     labelKey: 'dashboard.nav.orders',
     path: paths.orders,
     icon: ClipboardList,
+    enabled: true,
+  },
+  {
+    labelKey: 'dashboard.nav.tasks',
+    path: paths.tasks,
+    icon: ListChecks,
     enabled: true,
   },
   {
