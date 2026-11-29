@@ -60,7 +60,10 @@ export interface Order {
   category: string
   description: string | null
   hardwood_species: string | null
-  photos: string[]
+  /** Permanent storage keys, in display order. */
+  photo_keys: string[]
+  /** Public URLs for `photo_keys`, in the same order. */
+  photo_urls: string[] | null
   total_amount: number | string
   advance_amount: number | string
   remaining_amount: number | string
@@ -101,7 +104,6 @@ export interface OrderListItem {
   customer_mobile: string
   created_at: string | null
   cover_photo: string | null
-  photo_count: number
 }
 
 export interface OrderInput {

@@ -191,6 +191,7 @@ export function OrderDetailPage() {
     Number(record.total_amount) > 0
       ? (Number(record.advance_amount) / Number(record.total_amount)) * 100
       : 0
+  const photos = record.photo_urls ?? record.photo_keys
 
   return (
     <div className="flex flex-col gap-6">
@@ -482,13 +483,13 @@ export function OrderDetailPage() {
         <Card className="min-w-0 lg:col-span-1">
           <CardContent className="flex flex-col gap-3 p-5">
             <CardTitle>{t("orders:photos")}</CardTitle>
-            {record.photos.length === 0 ? (
+            {photos.length === 0 ? (
               <p className="text-sm text-charcoal-500">
                 {t("orders:noPhotos")}
               </p>
             ) : (
               <ul className="grid grid-cols-2 gap-2">
-                {record.photos.map((photo, index) => (
+                {photos.map((photo, index) => (
                   <li key={`${photo}-${index}`}>
                     {/^https?:\/\//.test(photo) ? (
                       <a

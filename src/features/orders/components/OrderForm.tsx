@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, X } from 'lucide-react'
@@ -16,6 +16,7 @@ import { Select } from 'src/components/ui/Select'
 import { Skeleton } from 'src/components/ui/Skeleton'
 import { Time12Picker } from 'src/components/ui/Time12Picker'
 import { useCustomer, useCustomers } from 'src/features/customers'
+import { uploadOrderImage } from 'src/features/orders/api/uploadApi'
 import {
   orderSchema,
   toOrderInput,
@@ -34,6 +35,16 @@ import { formatMoney } from 'src/lib/format'
 import { translate } from 'src/lib/i18n'
 
 type CustomerMode = 'existing' | 'walk-in'
+
+interface OrderPhoto {
+  /** Storage key sent in `photos`; a temp key until the backend promotes it. */
+  key: string
+  /** Public URL used for the preview. */
+  url: string
+}
+
+const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp'
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024
 
 function defaults(order?: Order): OrderValues {
   return {
@@ -80,9 +91,15 @@ export function OrderForm({
   const { t, i18n } = useTranslation(['orders', 'customers', 'errors', 'common'])
   const language = i18n.resolvedLanguage === 'ne' ? 'ne' : 'en'
 
-  const [photos, setPhotos] = useState<string[]>(order?.photos ?? [])
-  const [photoInput, setPhotoInput] = useState('')
+  const [photos, setPhotos] = useState<OrderPhoto[]>(() =>
+    (order?.photo_keys ?? []).map((key, index) => ({
+      key,
+      url: order?.photo_urls?.[index] ?? key,
+    })),
+  )
+  const [uploading, setUploading] = useState(false)
   const [photoError, setPhotoError] = useState<string | undefined>()
+  const photoInputRef = useRef<HTMLInputElement>(null)
   const [customerMode, setCustomerMode] = useState<CustomerMode>(() =>
     order?.customer_id || defaultCustomerId ? 'existing' : 'walk-in',
   )
@@ -113,24 +130,48 @@ export function OrderForm({
     return message ? translate(t, message) : undefined
   }
 
-  function addPhoto(): void {
-    const value = photoInput.trim()
-    if (!value) return
-    if (value.length > 500) {
-      setPhotoError(translate(t, 'errors.orderPhotoInvalid'))
+  async function uploadPhotos(files: File[]): Promise<void> {
+    const remaining = MAX_ORDER_PHOTOS - photos.length
+    if (remaining <= 0) {
+      setPhotoError(t('orders:photoLimit', { max: MAX_ORDER_PHOTOS }))
       return
     }
-    if (photos.includes(value)) {
-      setPhotoError(translate(t, 'errors.orderPhotoDuplicate'))
-      return
-    }
-    if (photos.length >= MAX_ORDER_PHOTOS) {
-      setPhotoError(translate(t, 'errors.orderPhotoLimit'))
-      return
-    }
-    setPhotos((current) => [...current, value])
-    setPhotoInput('')
+
+    setUploading(true)
     setPhotoError(undefined)
+    const uploaded: OrderPhoto[] = []
+    try {
+      for (const file of files.slice(0, remaining)) {
+        if (!PHOTO_ACCEPT.split(',').includes(file.type)) {
+          setPhotoError(t('orders:photoUnsupported'))
+          continue
+        }
+        if (file.size > PHOTO_MAX_BYTES) {
+          setPhotoError(t('orders:photoTooLarge'))
+          continue
+        }
+        const response = await uploadOrderImage(file)
+        if (response.data) {
+          uploaded.push({ key: response.data.image_key, url: response.data.image_url })
+        }
+      }
+      if (files.length > remaining) {
+        setPhotoError(t('orders:photoLimit', { max: MAX_ORDER_PHOTOS }))
+      }
+    } catch {
+      setPhotoError(t('orders:photoUploadFailed'))
+    } finally {
+      if (uploaded.length > 0) {
+        setPhotos((current) => [...current, ...uploaded])
+      }
+      setUploading(false)
+    }
+  }
+
+  function handleFiles(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? [])
+    input.value = ''
+    if (files.length > 0) void uploadPhotos(files)
   }
 
   function changeCustomerMode(mode: CustomerMode): void {
@@ -140,7 +181,8 @@ export function OrderForm({
   }
 
   function submit(values: OrderValues): void {
-    onSave(toOrderInput(values, photos))
+    if (uploading) return
+    onSave(toOrderInput(values, photos.map((photo) => photo.key)))
   }
 
   return (
@@ -228,37 +270,32 @@ export function OrderForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="order-photo-input">{t('orders:photos')}</Label>
+          <Label htmlFor="order-photo-upload">{t('orders:photos')}</Label>
           <p className="font-ui text-xs text-charcoal-500">
             {t('orders:photosHint', { max: MAX_ORDER_PHOTOS })}
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              id="order-photo-input"
-              value={photoInput}
-              onChange={(event) => {
-                setPhotoInput(event.target.value)
-                if (photoError) setPhotoError(undefined)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  addPhoto()
-                }
-              }}
-              placeholder={t('orders:photoPlaceholder')}
-              aria-invalid={photoError ? true : undefined}
-              aria-describedby={photoError ? 'order-photo-error' : undefined}
-              className="sm:flex-1"
-            />
+          <input
+            ref={photoInputRef}
+            id="order-photo-upload"
+            type="file"
+            accept={PHOTO_ACCEPT}
+            multiple
+            className="sr-only"
+            onChange={(event) => handleFiles(event.currentTarget)}
+            aria-describedby={photoError ? 'order-photo-error' : undefined}
+          />
+          <div>
             <Button
               type="button"
               variant="secondary"
-              onClick={addPhoto}
+              loading={uploading}
               disabled={photos.length >= MAX_ORDER_PHOTOS}
+              onClick={() => photoInputRef.current?.click()}
             >
               <Plus aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate">{t('orders:addPhoto')}</span>
+              <span className="truncate">
+                {uploading ? t('orders:uploadingPhotos') : t('orders:addPhoto')}
+              </span>
             </Button>
           </div>
           {photoError ? (
@@ -267,21 +304,23 @@ export function OrderForm({
             </p>
           ) : null}
           {photos.length > 0 ? (
-            <ul className="flex flex-col gap-1.5">
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {photos.map((photo, index) => (
-                <li
-                  key={`${photo}-${index}`}
-                  className="flex items-center gap-2 rounded-sm border border-line bg-card-alt px-3 py-1.5"
-                >
-                  <span className="min-w-0 flex-1 truncate font-ui text-xs text-charcoal-500">
-                    {photo}
-                  </span>
+                <li key={photo.key} className="relative">
+                  <img
+                    src={photo.url}
+                    alt={t('orders:photoAlt', { number: index + 1 })}
+                    loading="lazy"
+                    className="aspect-square w-full rounded-sm border border-line object-cover"
+                  />
                   <IconButton
                     label={t('orders:removePhoto', { number: index + 1 })}
                     variant="outlined"
                     size="icon"
-                    className="size-9 min-h-9 shrink-0"
-                    onClick={() => setPhotos((current) => current.filter((_, i) => i !== index))}
+                    className="absolute top-1 right-1 size-8 min-h-8 bg-card"
+                    onClick={() =>
+                      setPhotos((current) => current.filter((_, i) => i !== index))
+                    }
                   >
                     <X aria-hidden="true" className="size-4" />
                   </IconButton>
@@ -632,7 +671,7 @@ export function OrderForm({
       </fieldset>
 
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={pending} disabled={uploading}>
           {submitLabel ?? t('orders:create')}
         </Button>
         {onCancel ? (
