@@ -24,6 +24,7 @@ import {
   DetailPageSkeleton,
   SkeletonFields,
 } from 'src/components/ui/DetailPageSkeleton'
+import { ImageLightbox } from 'src/components/ui/ImageLightbox'
 import { Modal, ModalContent } from 'src/components/ui/Modal'
 import { ProgressBar } from 'src/components/ui/ProgressBar'
 import { Skeleton } from 'src/components/ui/Skeleton'
@@ -70,6 +71,7 @@ export function OrderDetailPage() {
   const [actionError, setActionError] = useState<string | undefined>()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const [photoViewer, setPhotoViewer] = useState<number | null>(null)
 
   const order = useOrder(orderId)
   const update = useUpdateOrder(orderId ?? '')
@@ -192,6 +194,10 @@ export function OrderDetailPage() {
       ? (Number(record.advance_amount) / Number(record.total_amount)) * 100
       : 0
   const photos = record.photo_urls ?? record.photo_keys
+  const lightboxImages = (record.photo_urls ?? []).map((url, index) => ({
+    src: url,
+    alt: t("orders:photoAlt", { number: index + 1 }),
+  }))
 
   return (
     <div className="flex flex-col gap-6">
@@ -418,7 +424,7 @@ export function OrderDetailPage() {
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 lg:col-span-2">
+        <Card className="min-w-0 self-start lg:col-span-2">
           <CardContent className="flex flex-col gap-4 p-5">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <CardTitle>{t("orders:customerInfo")}</CardTitle>
@@ -492,11 +498,11 @@ export function OrderDetailPage() {
                 {photos.map((photo, index) => (
                   <li key={`${photo}-${index}`}>
                     {/^https?:\/\//.test(photo) ? (
-                      <a
-                        href={photo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded-sm border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      <button
+                        type="button"
+                        onClick={() => setPhotoViewer(index)}
+                        aria-label={t("orders:viewPhoto", { number: index + 1 })}
+                        className="block w-full cursor-zoom-in overflow-hidden rounded-sm border border-line hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <img
                           src={photo}
@@ -504,7 +510,7 @@ export function OrderDetailPage() {
                           loading="lazy"
                           className="aspect-square w-full object-cover"
                         />
-                      </a>
+                      </button>
                     ) : (
                       <span className="block truncate rounded-sm border border-line bg-card-alt px-2 py-3 font-ui text-xs text-charcoal-500">
                         {photo}
@@ -543,6 +549,28 @@ export function OrderDetailPage() {
           />
         </ModalContent>
       </Modal>
+
+      <ImageLightbox
+        images={lightboxImages}
+        open={photoViewer !== null}
+        index={photoViewer ?? 0}
+        onIndexChange={setPhotoViewer}
+        onOpenChange={(open) => {
+          if (!open) setPhotoViewer(null)
+        }}
+        title={t("orders:photos")}
+        closeLabel={t("common:close")}
+        previousLabel={t("orders:previousPhoto")}
+        nextLabel={t("orders:nextPhoto")}
+        counterLabel={
+          photoViewer !== null
+            ? t("orders:photoCounter", {
+                current: photoViewer + 1,
+                total: lightboxImages.length,
+              })
+            : undefined
+        }
+      />
 
       <ConfirmDialog
         open={confirmCancel}
