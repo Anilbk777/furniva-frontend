@@ -82,6 +82,7 @@ export interface Order {
   customer_landmark: string | null
   created_by_id: string | null
   created_at: string | null
+  created_at_bs: string | null
   updated_at: string | null
 }
 
@@ -103,6 +104,7 @@ export interface OrderListItem {
   customer_name: string
   customer_mobile: string
   created_at: string | null
+  created_at_bs: string | null
   cover_photo: string | null
 }
 

@@ -47,7 +47,7 @@ import {
   type OrderInput,
   type OrderStatus,
 } from 'src/features/orders/types'
-import { formatDateTime, formatMoney } from 'src/lib/format'
+import { formatMoney } from 'src/lib/format'
 import { translate } from 'src/lib/i18n'
 import { customerDetail, paths } from 'src/lib/paths'
 import { formatApiTimeDisplay } from 'src/lib/time'
@@ -377,7 +377,7 @@ export function OrderDetailPage() {
                   {t("orders:createdAt")}
                 </dt>
                 <dd className="mt-1 text-sm text-charcoal">
-                  {formatDateTime(record.created_at, language)}
+                  {record.created_at_bs ?? '—'}
                 </dd>
               </div>
               <div>

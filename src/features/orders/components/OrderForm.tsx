@@ -751,8 +751,8 @@ function CustomerPicker({
       <SearchInput
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder={t('orders:searchCustomer')}
-        aria-label={t('orders:searchCustomer')}
+        placeholder={t("orders:searchCustomer")}
+        aria-label={t("orders:searchCustomer")}
         aria-invalid={invalid ? true : undefined}
         aria-describedby={describedBy}
       />
@@ -764,7 +764,7 @@ function CustomerPicker({
         </div>
       ) : rows.length === 0 ? (
         <p className="rounded-sm border border-line bg-card-alt p-3 font-ui text-sm text-charcoal-500">
-          {t('orders:noCustomersFound')}
+          {t("orders:noCustomersFound")}
         </p>
       ) : (
         <ul className="max-h-56 divide-y divide-line overflow-y-auto rounded-sm border border-line">
@@ -773,7 +773,7 @@ function CustomerPicker({
               <button
                 type="button"
                 onClick={() => onChange(customer.id)}
-                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-card-alt focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-card-alt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
               >
                 <span className="min-w-0">
                   <span className="block truncate font-ui text-sm font-semibold text-charcoal">
@@ -781,7 +781,7 @@ function CustomerPicker({
                   </span>
                   <span className="mt-0.5 block truncate font-ui text-xs text-charcoal-500">
                     {customer.mobile}
-                    {customer.city_area ? ` · ${customer.city_area}` : ''}
+                    {customer.city_area ? ` · ${customer.city_area}` : ""}
                   </span>
                 </span>
                 <span className="shrink-0 rounded-pill bg-canvas-alt px-2 py-0.5 font-ui text-[10px] font-semibold text-charcoal-500">
@@ -793,5 +793,5 @@ function CustomerPicker({
         </ul>
       )}
     </div>
-  )
+  );
 }

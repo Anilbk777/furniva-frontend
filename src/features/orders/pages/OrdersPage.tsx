@@ -45,7 +45,7 @@ import {
 } from 'src/features/orders/types'
 import { parseBsDate } from 'src/lib/bsCalendar'
 import { cn } from 'src/lib/cn'
-import { formatDateTime, formatMoney } from 'src/lib/format'
+import { formatMoney } from 'src/lib/format'
 import { translate } from 'src/lib/i18n'
 import { orderDetail } from 'src/lib/paths'
 import { formatApiTimeDisplay } from 'src/lib/time'
@@ -559,9 +559,9 @@ function OrderMobileRow({
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-xs text-charcoal-500">
             <OrderPriorityBadge priority={order.priority} />
             <span>{deliveryLabel(order, language)}</span>
-            {order.created_at ? (
+            {order.created_at_bs ? (
               <span>
-                {t('columns.created')}: {formatDateTime(order.created_at, language)}
+                {t('columns.created')}: {order.created_at_bs}
               </span>
             ) : null}
             <span className="font-semibold text-charcoal">
@@ -625,7 +625,7 @@ function OrderRow({ order, language }: { order: OrderListItem; language: 'en' | 
         {deliveryLabel(order, language)}
       </td>
       <td className="hidden whitespace-nowrap px-5 py-3 font-ui text-sm text-charcoal-500 xl:table-cell">
-        {formatDateTime(order.created_at, language)}
+        {order.created_at_bs ?? '—'}
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-right">
         <span className="block font-ui text-sm font-semibold text-charcoal">
