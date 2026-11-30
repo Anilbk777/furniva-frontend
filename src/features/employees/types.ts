@@ -51,6 +51,26 @@ export interface EmployeeListResult {
   pagination: Pagination
 }
 
+export interface EmployeePicker {
+  id: string
+  name: string
+  role_title: string | null
+  is_active: boolean
+}
+
+export interface EmployeeCursorFilters {
+  search?: string
+  is_active?: boolean
+  cursor?: string | null
+  limit?: number
+}
+
+export interface EmployeeCursorResult {
+  employees: EmployeePicker[]
+  next_cursor: string | null
+  has_more: boolean
+}
+
 export interface EmployeeBrief {
   id: string
   name: string

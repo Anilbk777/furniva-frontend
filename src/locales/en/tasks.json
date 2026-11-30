@@ -35,6 +35,7 @@
   "allPayments": "All payment types",
   "filterEmployee": "Filter by craftsman",
   "allEmployees": "All craftsmen",
+  "loadMore": "Load more",
   "dueFrom": "Due from (BS)",
   "dueTo": "Due to (BS)",
   "rangeInvalid": "The From date must not be after the To date",

@@ -2,6 +2,8 @@ import { http } from 'src/lib/http'
 import type { ApiResponse } from 'src/types/api'
 import type {
   Order,
+  OrderCursorFilters,
+  OrderCursorResult,
   OrderInput,
   OrderListFilters,
   OrderListResult,
@@ -29,6 +31,21 @@ export function listOrders(
         delivery_from: filters.delivery_from || undefined,
         delivery_to: filters.delivery_to || undefined,
         page: filters.page,
+        limit: filters.limit,
+      },
+    })
+    .then((r) => r.data)
+}
+
+export function listOrdersCursor(
+  filters: OrderCursorFilters = {},
+): Promise<ApiResponse<OrderCursorResult>> {
+  return http
+    .get<ApiResponse<OrderCursorResult>>('/orders/picker', {
+      params: {
+        search: filters.search || undefined,
+        status: filters.status || undefined,
+        cursor: filters.cursor || undefined,
         limit: filters.limit,
       },
     })

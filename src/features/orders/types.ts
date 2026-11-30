@@ -150,6 +150,27 @@ export interface OrderListResult {
   pagination: Pagination
 }
 
+export interface OrderPicker {
+  id: string
+  order_number: number
+  title: string
+  status: string
+  customer_name: string
+}
+
+export interface OrderCursorFilters {
+  search?: string
+  status?: OrderStatus
+  cursor?: string | null
+  limit?: number
+}
+
+export interface OrderCursorResult {
+  orders: OrderPicker[]
+  next_cursor: string | null
+  has_more: boolean
+}
+
 export interface OrderOverview {
   total: number
   new: number

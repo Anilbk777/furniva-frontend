@@ -24,7 +24,7 @@ import { Select } from 'src/components/ui/Select'
 import { Skeleton } from 'src/components/ui/Skeleton'
 import { StatCard } from 'src/components/ui/StatCard'
 import { mapApiError } from 'src/features/auth'
-import { useEmployees } from 'src/features/employees'
+import { useEmployeesCursor } from 'src/features/employees'
 import {
   TaskAssigneeAvatars,
   TaskOverdueBadge,
@@ -81,8 +81,8 @@ export function TasksPage() {
 
   const create = useCreateTask()
   const overview = useTasksOverview()
-  const employees = useEmployees({ is_active: true, page: 1, limit: 100 })
-  const employeeRows = employees.data?.employees ?? []
+  const employees = useEmployeesCursor({ is_active: true, limit: 100 })
+  const employeeRows = employees.data?.pages.flatMap((page) => page.employees) ?? []
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300)
@@ -287,21 +287,34 @@ export function TasksPage() {
                 </option>
               ))}
             </Select>
-            <Select
-              aria-label={t('tasks:filterEmployee')}
-              value={employeeId}
-              onChange={(event) => {
-                setEmployeeId(event.target.value)
-                resetPage()
-              }}
-            >
-              <option value="">{t('tasks:allEmployees')}</option>
-              {employeeRows.map((employee) => (
-                <option key={employee.id} value={employee.id}>
-                  {employee.name}
-                </option>
-              ))}
-            </Select>
+            <div className="flex flex-col gap-1">
+              <Select
+                aria-label={t('tasks:filterEmployee')}
+                value={employeeId}
+                onChange={(event) => {
+                  setEmployeeId(event.target.value)
+                  resetPage()
+                }}
+              >
+                <option value="">{t('tasks:allEmployees')}</option>
+                {employeeRows.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.name}
+                  </option>
+                ))}
+              </Select>
+              {employees.hasNextPage ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  loading={employees.isFetchingNextPage}
+                  onClick={() => void employees.fetchNextPage()}
+                >
+                  {t('tasks:loadMore')}
+                </Button>
+              ) : null}
+            </div>
           </div>
         </div>
 

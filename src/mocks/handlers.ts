@@ -549,6 +549,42 @@ export const handlers = [
     )
   }),
 
+  http.get(`${employeeBase}/picker`, ({ request }) => {
+    if (!currentAccount()) return fail('Not authenticated', 401)
+    const params = new URL(request.url).searchParams
+    const search = (params.get('search') ?? '').trim().toLowerCase()
+    const activeParam = params.get('is_active')
+    const after = Math.max(0, Number(params.get('cursor') ?? 0) || 0)
+    const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20) || 20))
+
+    const filtered = activeMockEmployees()
+      .filter((employee) => (search ? employee.name.toLowerCase().includes(search) : true))
+      .filter((employee) =>
+        activeParam === 'true'
+          ? employee.is_active
+          : activeParam === 'false'
+            ? !employee.is_active
+            : true,
+      )
+      .sort((left, right) => right.created_at.localeCompare(left.created_at))
+
+    const items = filtered.slice(after, after + limit)
+    const hasMore = after + limit < filtered.length
+    return ok(
+      {
+        employees: items.map((employee) => ({
+          id: employee.id,
+          name: employee.name,
+          role_title: employee.role_title,
+          is_active: employee.is_active,
+        })),
+        next_cursor: hasMore ? String(after + limit) : null,
+        has_more: hasMore,
+      },
+      'Employees fetched',
+    )
+  }),
+
   http.post(employeeBase, async ({ request }) => {
     if (!currentAccount()) return fail('Not authenticated', 401)
     const body = (await request.json()) as {

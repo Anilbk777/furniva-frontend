@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Search, X } from 'lucide-react'
@@ -14,8 +14,8 @@ import { Label } from 'src/components/ui/Label'
 import { Select } from 'src/components/ui/Select'
 import { Skeleton } from 'src/components/ui/Skeleton'
 import { Time12Picker } from 'src/components/ui/Time12Picker'
-import { useEmployees } from 'src/features/employees'
-import { useOrders } from 'src/features/orders'
+import { useEmployeesCursor } from 'src/features/employees'
+import { useOrdersCursor } from 'src/features/orders'
 import {
   taskSchema,
   toTaskInput,
@@ -365,33 +365,46 @@ function OrderPicker({
   describedBy?: string
 }) {
   const { t } = useTranslation(['tasks', 'orders'])
-  const orders = useOrders({ page: 1, limit: 100 })
-  const rows = orders.data?.orders ?? []
+  const orders = useOrdersCursor({ limit: 10 })
+  const rows = orders.data?.pages.flatMap((page) => page.orders) ?? []
   const missingCurrent =
     current && !rows.some((row) => row.id === current.id) ? current : null
 
   return (
-    <Select
-      id="task-order"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      onBlur={onBlur}
-      aria-describedby={describedBy}
-      disabled={orders.isLoading && !current}
-    >
-      <option value="">{t('tasks:orderPlaceholder')}</option>
-      {missingCurrent ? (
-        <option value={missingCurrent.id}>
-          {t('orders:orderNumber', { number: missingCurrent.order_number })} ·{' '}
-          {missingCurrent.title}
-        </option>
+    <div className="flex flex-col gap-2">
+      <Select
+        id="task-order"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+        aria-describedby={describedBy}
+        disabled={orders.isLoading && !current}
+      >
+        <option value="">{t('tasks:orderPlaceholder')}</option>
+        {missingCurrent ? (
+          <option value={missingCurrent.id}>
+            {t('orders:orderNumber', { number: missingCurrent.order_number })} ·{' '}
+            {missingCurrent.title}
+          </option>
+        ) : null}
+        {rows.map((order) => (
+          <option key={order.id} value={order.id}>
+            {t('orders:orderNumber', { number: order.order_number })} · {order.title}
+          </option>
+        ))}
+      </Select>
+      {orders.hasNextPage ? (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          loading={orders.isFetchingNextPage}
+          onClick={() => void orders.fetchNextPage()}
+        >
+          {t('tasks:loadMore')}
+        </Button>
       ) : null}
-      {rows.map((order) => (
-        <option key={order.id} value={order.id}>
-          {t('orders:orderNumber', { number: order.order_number })} · {order.title}
-        </option>
-      ))}
-    </Select>
+    </div>
   )
 }
 
@@ -408,11 +421,24 @@ function AssigneePicker({
 }) {
   const { t } = useTranslation('tasks')
   const [search, setSearch] = useState('')
-  const employees = useEmployees({ is_active: true, page: 1, limit: 100 })
-  const rows = employees.data?.employees ?? []
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [picked, setPicked] = useState<Map<string, Assignee>>(() => new Map())
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [search])
+
+  const employees = useEmployeesCursor({
+    is_active: true,
+    search: debouncedSearch || undefined,
+    limit: 10,
+  })
+  const rows = employees.data?.pages.flatMap((page) => page.employees) ?? []
 
   const known = new Map<string, Assignee>()
   for (const employee of initial) known.set(employee.id, employee)
+  for (const employee of picked.values()) known.set(employee.id, employee)
   for (const employee of rows) {
     known.set(employee.id, {
       id: employee.id,
@@ -421,20 +447,32 @@ function AssigneePicker({
     })
   }
 
-  const query = search.trim().toLowerCase()
-  const filtered = rows.filter((employee) =>
-    employee.name.toLowerCase().includes(query),
-  )
   const selected = value
     .map((id) => known.get(id))
     .filter((employee): employee is Assignee => Boolean(employee))
 
   function toggle(employeeId: string): void {
-    onChange(
-      value.includes(employeeId)
-        ? value.filter((id) => id !== employeeId)
-        : [...value, employeeId],
-    )
+    if (value.includes(employeeId)) {
+      setPicked((prev) => {
+        if (!prev.has(employeeId)) return prev
+        const next = new Map(prev)
+        next.delete(employeeId)
+        return next
+      })
+      onChange(value.filter((id) => id !== employeeId))
+      return
+    }
+    const row = rows.find((employee) => employee.id === employeeId)
+    if (row) {
+      setPicked((prev) =>
+        new Map(prev).set(employeeId, {
+          id: row.id,
+          name: row.name,
+          role_title: row.role_title,
+        }),
+      )
+    }
+    onChange([...value, employeeId])
   }
 
   return (
@@ -482,13 +520,13 @@ function AssigneePicker({
           <Skeleton className="h-11" />
           <Skeleton className="h-11" />
         </div>
-      ) : filtered.length === 0 ? (
+      ) : rows.length === 0 ? (
         <p className="rounded-sm border border-line bg-card-alt p-3 font-ui text-sm text-charcoal-500">
           {t('noEmployeesFound')}
         </p>
       ) : (
         <ul className="max-h-56 divide-y divide-line overflow-y-auto rounded-sm border border-line">
-          {filtered.map((employee) => {
+          {rows.map((employee) => {
             const checked = value.includes(employee.id)
             return (
               <li key={employee.id}>
@@ -520,6 +558,18 @@ function AssigneePicker({
           })}
         </ul>
       )}
+
+      {employees.hasNextPage ? (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          loading={employees.isFetchingNextPage}
+          onClick={() => void employees.fetchNextPage()}
+        >
+          {t('loadMore')}
+        </Button>
+      ) : null}
     </div>
   )
 }

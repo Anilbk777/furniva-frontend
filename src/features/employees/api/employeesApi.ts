@@ -2,6 +2,8 @@ import { http } from 'src/lib/http'
 import type { ApiResponse } from 'src/types/api'
 import type {
   Employee,
+  EmployeeCursorFilters,
+  EmployeeCursorResult,
   EmployeeInput,
   EmployeeListFilters,
   EmployeeListResult,
@@ -22,6 +24,21 @@ export function listEmployees(
         search: filters.search || undefined,
         is_active: filters.is_active,
         page: filters.page,
+        limit: filters.limit,
+      },
+    })
+    .then((r) => r.data)
+}
+
+export function listEmployeesCursor(
+  filters: EmployeeCursorFilters = {},
+): Promise<ApiResponse<EmployeeCursorResult>> {
+  return http
+    .get<ApiResponse<EmployeeCursorResult>>('/employees/picker', {
+      params: {
+        search: filters.search || undefined,
+        is_active: filters.is_active,
+        cursor: filters.cursor || undefined,
         limit: filters.limit,
       },
     })
