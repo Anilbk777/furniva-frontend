@@ -29,7 +29,7 @@ export function AppShell() {
     <div className="flex min-h-dvh bg-canvas">
       <aside
         className={cn(
-          'hidden shrink-0 flex-col border-r border-line bg-card lg:flex',
+          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card lg:flex',
           collapsed ? 'w-20' : 'w-64',
         )}
       >

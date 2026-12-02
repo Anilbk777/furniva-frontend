@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  ChartColumnIncreasing,
   ClipboardList,
   ContactRound,
   LayoutDashboard,
@@ -60,6 +61,12 @@ export const navItems: NavItem[] = [
     labelKey: 'dashboard.nav.tasks',
     path: paths.tasks,
     icon: ListChecks,
+    enabled: true,
+  },
+  {
+    labelKey: 'dashboard.nav.analytics',
+    path: paths.analytics,
+    icon: ChartColumnIncreasing,
     enabled: true,
   },
   {

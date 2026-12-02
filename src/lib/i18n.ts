@@ -3,6 +3,7 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
 import enCommon from 'src/locales/en/common.json'
+import enAnalytics from 'src/locales/en/analytics.json'
 import enAuth from 'src/locales/en/auth.json'
 import enAttendance from 'src/locales/en/attendance.json'
 import enCustomers from 'src/locales/en/customers.json'
@@ -16,6 +17,7 @@ import enPartyTransactions from 'src/locales/en/partyTransactions.json'
 import enTasks from 'src/locales/en/tasks.json'
 import enTransactions from 'src/locales/en/transactions.json'
 import neCommon from 'src/locales/ne/common.json'
+import neAnalytics from 'src/locales/ne/analytics.json'
 import neAuth from 'src/locales/ne/auth.json'
 import neAttendance from 'src/locales/ne/attendance.json'
 import neCustomers from 'src/locales/ne/customers.json'
@@ -32,6 +34,7 @@ import neTransactions from 'src/locales/ne/transactions.json'
 export const resources = {
   en: {
     common: enCommon,
+    analytics: enAnalytics,
     auth: enAuth,
     attendance: enAttendance,
     customers: enCustomers,
@@ -47,6 +50,7 @@ export const resources = {
   },
   ne: {
     common: neCommon,
+    analytics: neAnalytics,
     auth: neAuth,
     attendance: neAttendance,
     customers: neCustomers,
@@ -88,6 +92,7 @@ void i18n.use(detector).use(initReactI18next).init({
   fallbackLng: 'en',
   ns: [
     'common',
+    'analytics',
     'auth',
     'attendance',
     'customers',

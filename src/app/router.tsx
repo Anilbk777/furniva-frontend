@@ -17,7 +17,7 @@ import {
   EmployeeAttendancePage,
 } from 'src/features/attendance'
 import { CustomerDetailPage, CustomersPage } from 'src/features/customers'
-import { DashboardPage } from 'src/features/dashboard'
+import { AnalyticsPage, DashboardPage } from 'src/features/analytics'
 import { EmployeeDetailPage, EmployeesPage } from 'src/features/employees'
 import { OrderDetailPage, OrdersPage } from 'src/features/orders'
 import { PartiesPage, PartyDetailPage } from 'src/features/parties'
@@ -63,6 +63,7 @@ export const router = createBrowserRouter([
                     element: <AppShell />,
                     children: [
                       { path: paths.dashboard, element: <DashboardPage /> },
+                      { path: paths.analytics, element: <AnalyticsPage /> },
                       { path: paths.employees, element: <EmployeesPage /> },
                       {
                         path: `${paths.employees}/:employeeId`,

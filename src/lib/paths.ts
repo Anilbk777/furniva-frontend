@@ -8,6 +8,7 @@ export const paths = {
   changePassword: '/change-password',
   organizationSetup: '/create-organization',
   dashboard: '/dashboard',
+  analytics: '/analytics',
   employees: '/employees',
   attendance: '/attendance',
   parties: '/parties',
